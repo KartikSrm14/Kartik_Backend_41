@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Phones — PhoneDB</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body class="app-page">
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="nav-brand">
+      <span>📱</span> PhoneDB
+    </div>
+    <div class="nav-user">
+      <% if (currentUser) { %>
+        <span class="user-badge">
+          <span class="user-dot"></span>
+          <%= currentUser.phoneNumber %>
+        </span>
+        <form action="/logout" method="POST" style="display:inline;">
+          <button type="submit" class="btn btn-logout">Logout</button>
+        </form>
+      <% } %>
+    </div>
+  </nav>
+
+  <div class="app-container">
+
+    <!-- Page Header -->
+    <div class="page-header">
+      <h2>Phone Inventory</h2>
+      <span class="count-badge"><%= phones.length %> phone<%= phones.length !== 1 ? 's' : '' %></span>
+    </div>
+
+    <!-- Alerts -->
+    <% if (error) { %>
+      <div class="alert alert-error"><span>⚠</span> <%= error %></div>
+    <% } %>
+    <% if (success) { %>
+      <div class="alert alert-success"><span>✓</span> <%= success %></div>
+    <% } %>
+
+    <div class="main-grid">
+
+      <!-- Add Phone Form -->
+      <div class="card form-card">
+        <h3 class="card-title">Add New Phone</h3>
+        <form action="/phones/new" method="POST" class="phone-form" novalidate>
+
+          <div class="form-group">
+            <label for="phoneName">Phone Name</label>
+            <input
+              type="text"
+              id="phoneName"
+              name="phoneName"
+              placeholder="e.g. iPhone 15 Pro"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="price">Price (₹)</label>
+            <input
+              type="number"
+              id="price"
+              name="price"
+              placeholder="e.g. 129999"
+              min="0"
+              required
+            />
+          </div>
+
+          <div class="form-group checkbox-group">
+            <label class="checkbox-label">
+              <input type="checkbox" name="isIOS" id="isIOS" />
+              <span class="checkbox-custom"></span>
+              iOS Device (Apple)
+            </label>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-full">
+            + Add Phone
+          </button>
+        </form>
+      </div>
+
+      <!-- Phone List -->
+      <div class="phones-section">
+        <% if (phones.length === 0) { %>
+          <div class="empty-state">
+            <div class="empty-icon">📭</div>
+            <p>No phones in the database yet.</p>
+            <span>Add your first phone using the form.</span>
+          </div>
+        <% } else { %>
+          <div class="phones-grid">
+            <% phones.forEach(phone => { %>
+              <div class="phone-card <%= phone.isIOS ? 'ios' : 'android' %>">
+                <div class="phone-card-header">
+                  <span class="os-badge <%= phone.isIOS ? 'badge-ios' : 'badge-android' %>">
+                    <%= phone.isIOS ? '🍎 iOS' : '🤖 Android' %>
+                  </span>
+                  <form action="/phones/<%= phone._id %>/delete" method="POST" class="delete-form">
+                    <button
+                      type="submit"
+                      class="btn-delete"
+                      onclick="return confirm('Delete <%= phone.phoneName %>?')"
+                      title="Delete"
+                    >✕</button>
+                  </form>
+                </div>
+
+                <div class="phone-card-body">
+                  <h4 class="phone-name"><%= phone.phoneName %></h4>
+                  <div class="phone-price">₹<%= phone.price.toLocaleString('en-IN') %></div>
+                </div>
+
+                <div class="phone-card-footer">
+                  <% if (phone.owner) { %>
+                    <span class="owner-tag">👤 <%= phone.owner.phoneNumber %></span>
+                  <% } %>
+                  <span class="date-tag">
+                    <%= new Date(phone.createdAt).toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' }) %>
+                  </span>
+                </div>
+              </div>
+            <% }) %>
+          </div>
+        <% } %>
+      </div>
+
+    </div>
+  </div>
+
+</body>
+</html>
